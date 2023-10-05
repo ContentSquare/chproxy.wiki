@@ -63,7 +63,7 @@
 				
 				<option value="file3">github.com/contentsquare/chproxy/cache/redis_cache.go (79.8%)</option>
 				
-				<option value="file4">github.com/contentsquare/chproxy/cache/tmp_file_response_writer.go (74.5%)</option>
+				<option value="file4">github.com/contentsquare/chproxy/cache/tmp_file_response_writer.go (69.5%)</option>
 				
 				<option value="file5">github.com/contentsquare/chproxy/cache/transaction_registry.go (66.7%)</option>
 				
@@ -99,11 +99,11 @@
 				
 				<option value="file21">github.com/contentsquare/chproxy/metrics.go (100.0%)</option>
 				
-				<option value="file22">github.com/contentsquare/chproxy/proxy.go (84.1%)</option>
+				<option value="file22">github.com/contentsquare/chproxy/proxy.go (85.5%)</option>
 				
 				<option value="file23">github.com/contentsquare/chproxy/proxy_handler.go (85.7%)</option>
 				
-				<option value="file24">github.com/contentsquare/chproxy/scope.go (87.2%)</option>
+				<option value="file24">github.com/contentsquare/chproxy/scope.go (87.1%)</option>
 				
 				<option value="file25">github.com/contentsquare/chproxy/utils.go (94.8%)</option>
 				
@@ -1164,6 +1164,8 @@ import (
         "io/ioutil"
         "net/http"
         "os"
+
+        "github.com/contentsquare/chproxy/log"
 )
 
 // TmpFileResponseWriter caches Clickhouse response.
@@ -1207,10 +1209,16 @@ func (rw *TmpFileResponseWriter) Close() error <span class="cov8" title="1">{
 func (rw *TmpFileResponseWriter) GetFile() (*os.File, error) <span class="cov8" title="1">{
         if err := rw.bw.Flush(); err != nil </span><span class="cov0" title="0">{
                 fn := rw.tmpFile.Name()
-                err = rw.tmpFile.Close()
-                err = os.Remove(fn)
-                return nil, fmt.Errorf("cannot flush data into %q: %w", fn, err)
-        }</span>
+                errTmp := rw.tmpFile.Close()
+                if errTmp != nil </span><span class="cov0" title="0">{
+                        log.Errorf("cannot close tmpFile: %s, error: %s", fn, errTmp)
+                }</span>
+                <span class="cov0" title="0">errTmp = os.Remove(fn)
+                if errTmp != nil </span><span class="cov0" title="0">{
+                        log.Errorf("cannot remove tmpFile: %s, error: %s", fn, errTmp)
+                }</span>
+                <span class="cov0" title="0">return nil, fmt.Errorf("cannot flush data into %q: %w", fn, err)</span>
+        }
 
         <span class="cov8" title="1">return rw.tmpFile, nil</span>
 }
@@ -4885,7 +4893,7 @@ func (rp *reverseProxy) proxyRequest(s *scope, rw ResponseWriterWithCode, srw *s
         <span class="cov8" title="1">switch </span>{
         case err == nil:<span class="cov8" title="1">
                 return</span>
-        case errors.Is(err, context.Canceled):<span class="cov0" title="0">
+        case errors.Is(err, context.Canceled):<span class="cov8" title="1">
                 canceledRequest.With(s.labels).Inc()
 
                 q := getQuerySnippet(req)
@@ -4893,7 +4901,7 @@ func (rp *reverseProxy) proxyRequest(s *scope, rw ResponseWriterWithCode, srw *s
                 if err := s.killQuery(); err != nil </span><span class="cov0" title="0">{
                         log.Errorf("%s: cannot kill query: %s; query: %q", s, err, q)
                 }</span>
-                <span class="cov0" title="0">srw.statusCode = 499</span> // See https://httpstatuses.com/499 .
+                <span class="cov8" title="1">srw.statusCode = 499</span> // See https://httpstatuses.com/499 .
         case errors.Is(err, context.DeadlineExceeded):<span class="cov8" title="1">
                 timeoutRequest.With(s.labels).Inc()
 
@@ -4927,7 +4935,7 @@ func listenToCloseNotify(ctx context.Context, rw ResponseWriterWithCode) (contex
         <span class="cov8" title="1">ch := rwc.CloseNotify()
         go func() </span><span class="cov8" title="1">{
                 select </span>{
-                case &lt;-ch:<span class="cov0" title="0">
+                case &lt;-ch:<span class="cov8" title="1">
                         ctxCancel()</span>
                 case &lt;-ctx.Done():<span class="cov8" title="1"></span>
                 }
@@ -6468,10 +6476,9 @@ func (c *cluster) getReplicaSticky(sessionId string) *replica <span class="cov8"
         r := c.replicas[idx]
 
         for i := uint32(1); i &lt; n; i++ </span><span class="cov8" title="1">{
-                tmpIdx := (idx + i) % n
                 // handling sticky session
                 sessionId := hash(sessionId)
-                tmpIdx = (sessionId) % n
+                tmpIdx := (sessionId) % n
                 tmpRSticky := c.replicas[tmpIdx]
                 log.Debugf("Sticky replica candidate is: %s", tmpRSticky.name)
                 if !tmpRSticky.isActive() </span><span class="cov0" title="0">{
@@ -6502,11 +6509,9 @@ func (r *replica) getHostSticky(sessionId string) *topology.Node <span class="co
 
         // Scan all the hosts for the least loaded host.
         for i := uint32(1); i &lt; n; i++ </span><span class="cov8" title="1">{
-                tmpIdx := (idx + i) % n
-
                 // handling sticky session
                 sessionId := hash(sessionId)
-                tmpIdx = (sessionId) % n
+                tmpIdx := (sessionId) % n
                 tmpHSticky := r.hosts[tmpIdx]
                 log.Debugf("Sticky server candidate is: %s", tmpHSticky)
                 if !tmpHSticky.IsActive() </span><span class="cov0" title="0">{
