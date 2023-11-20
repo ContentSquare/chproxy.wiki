@@ -99,7 +99,7 @@
 				
 				<option value="file21">github.com/contentsquare/chproxy/metrics.go (100.0%)</option>
 				
-				<option value="file22">github.com/contentsquare/chproxy/proxy.go (84.1%)</option>
+				<option value="file22">github.com/contentsquare/chproxy/proxy.go (85.5%)</option>
 				
 				<option value="file23">github.com/contentsquare/chproxy/proxy_handler.go (85.7%)</option>
 				
@@ -1622,7 +1622,7 @@ func walkDir(dir string, f func(fi os.FileInfo)) error <span class="cov8" title=
         // for large number of files.
         // See https://golang.org/pkg/path/filepath/#Walk .
         fd, err := os.Open(dir)
-        if err != nil </span><span class="cov8" title="1">{
+        if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("cannot open %q: %w", dir, err)
         }</span>
         <span class="cov8" title="1">defer fd.Close()
@@ -1633,7 +1633,7 @@ func walkDir(dir string, f func(fi os.FileInfo)) error <span class="cov8" title=
                         if err == io.EOF </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
-                        <span class="cov0" title="0">return fmt.Errorf("cannot read files in %q: %w", dir, err)</span>
+                        <span class="cov8" title="1">return fmt.Errorf("cannot read files in %q: %w", dir, err)</span>
                 }
                 <span class="cov8" title="1">for _, fi := range fis </span><span class="cov8" title="1">{
                         if fi.IsDir() </span><span class="cov0" title="0">{
@@ -4891,7 +4891,7 @@ func (rp *reverseProxy) proxyRequest(s *scope, rw ResponseWriterWithCode, srw *s
         <span class="cov8" title="1">switch </span>{
         case err == nil:<span class="cov8" title="1">
                 return</span>
-        case errors.Is(err, context.Canceled):<span class="cov0" title="0">
+        case errors.Is(err, context.Canceled):<span class="cov8" title="1">
                 canceledRequest.With(s.labels).Inc()
 
                 q := getQuerySnippet(req)
@@ -4899,7 +4899,7 @@ func (rp *reverseProxy) proxyRequest(s *scope, rw ResponseWriterWithCode, srw *s
                 if err := s.killQuery(); err != nil </span><span class="cov0" title="0">{
                         log.Errorf("%s: cannot kill query: %s; query: %q", s, err, q)
                 }</span>
-                <span class="cov0" title="0">srw.statusCode = 499</span> // See https://httpstatuses.com/499 .
+                <span class="cov8" title="1">srw.statusCode = 499</span> // See https://httpstatuses.com/499 .
         case errors.Is(err, context.DeadlineExceeded):<span class="cov8" title="1">
                 timeoutRequest.With(s.labels).Inc()
 
@@ -4933,7 +4933,7 @@ func listenToCloseNotify(ctx context.Context, rw ResponseWriterWithCode) (contex
         <span class="cov8" title="1">ch := rwc.CloseNotify()
         go func() </span><span class="cov8" title="1">{
                 select </span>{
-                case &lt;-ch:<span class="cov0" title="0">
+                case &lt;-ch:<span class="cov8" title="1">
                         ctxCancel()</span>
                 case &lt;-ctx.Done():<span class="cov8" title="1"></span>
                 }
