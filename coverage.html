@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/contentsquare/chproxy/cache/transaction_registry.go (66.7%)</option>
 				
-				<option value="file6">github.com/contentsquare/chproxy/cache/transaction_registry_inmem.go (96.2%)</option>
+				<option value="file6">github.com/contentsquare/chproxy/cache/transaction_registry_inmem.go (100.0%)</option>
 				
 				<option value="file7">github.com/contentsquare/chproxy/cache/transaction_registry_redis.go (83.3%)</option>
 				
@@ -1466,7 +1466,7 @@ func (i *inMemoryTransactionRegistry) updateTransactionState(key *Key, state Tra
                 entry.failedReason = failReason
                 entry.deadline = time.Now().Add(i.transactionEndedDeadline)
                 i.pendingEntries[k] = entry
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 log.Errorf("[attempt to complete transaction] entry not found for key: %s, registering new entry with %v status", key.String(), state)
                 i.pendingEntries[k] = pendingEntry{
                         deadline:     time.Now().Add(i.transactionEndedDeadline),
