@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/contentsquare/chproxy/cache/async_cache.go (93.0%)</option>
 				
-				<option value="file1">github.com/contentsquare/chproxy/cache/filesystem_cache.go (74.8%)</option>
+				<option value="file1">github.com/contentsquare/chproxy/cache/filesystem_cache.go (73.6%)</option>
 				
 				<option value="file2">github.com/contentsquare/chproxy/cache/key.go (100.0%)</option>
 				
@@ -71,7 +71,7 @@
 				
 				<option value="file7">github.com/contentsquare/chproxy/cache/transaction_registry_redis.go (83.3%)</option>
 				
-				<option value="file8">github.com/contentsquare/chproxy/cache/utils.go (82.4%)</option>
+				<option value="file8">github.com/contentsquare/chproxy/cache/utils.go (76.5%)</option>
 				
 				<option value="file9">github.com/contentsquare/chproxy/chdecompressor/decompressor.go (84.8%)</option>
 				
@@ -502,7 +502,7 @@ func (f *fileSystemCache) clean() <span class="cov8" title="1">{
                 <span class="cov8" title="1">totalSize += fs
                 totalItems++</span>
         })
-        <span class="cov8" title="1">if err != nil </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
                 log.Errorf("cache %q: %s", f.Name(), err)
                 return
         }</span>
@@ -1622,7 +1622,7 @@ func walkDir(dir string, f func(fi os.FileInfo)) error <span class="cov8" title=
         // for large number of files.
         // See https://golang.org/pkg/path/filepath/#Walk .
         fd, err := os.Open(dir)
-        if err != nil </span><span class="cov8" title="1">{
+        if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("cannot open %q: %w", dir, err)
         }</span>
         <span class="cov8" title="1">defer fd.Close()
